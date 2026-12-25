@@ -25,8 +25,7 @@ import java.util.Set;
 @Service
 public class DraftService {
 
-    private static final String ENDPOINT =
-            "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent";
+    private static final String PATH = "/v1beta/models/%s:generateContent";
 
     /** 最大試行回数(最初の1回を含む) */
     private static final int MAX_ATTEMPTS = 3;
@@ -48,11 +47,14 @@ public class DraftService {
     private final ObjectMapper mapper = new ObjectMapper();
     private final String apiKey;
     private final String model;
+    private final String baseUrl;
 
     public DraftService(@Value("${GEMINI_API_KEY:}") String apiKey,
-                        @Value("${ai.model:gemini-3.7-flash}") String model) {
+                        @Value("${ai.model:gemini-3.7-flash}") String model,
+                        @Value("${ai.base-url:https://generativelanguage.googleapis.com}") String baseUrl) {
         this.apiKey = apiKey;
         this.model = model;
+        this.baseUrl = baseUrl;
     }
 
     public String createDraft(Inquiry inquiry) throws IOException, InterruptedException {
@@ -72,7 +74,7 @@ public class DraftService {
                 "generationConfig", Map.of("maxOutputTokens", 2048));
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(String.format(ENDPOINT, model)))
+                .uri(URI.create(baseUrl + String.format(PATH, model)))
                 .timeout(Duration.ofSeconds(30))
                 .header("content-type", "application/json")
                 .header("x-goog-api-key", apiKey)
@@ -81,7 +83,12 @@ public class DraftService {
 
         HttpResponse<String> response = null;
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            try {
+                response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            } catch (IOException e) {
+                // 接続できないときの例外は、メッセージが空(null)のことがある
+                throw new IOException("AIのサーバーと通信できませんでした。ネットワークを確認してください", e);
+            }
             boolean retryable = RETRYABLE.contains(response.statusCode());
             if (!retryable || attempt == MAX_ATTEMPTS) {
                 break;

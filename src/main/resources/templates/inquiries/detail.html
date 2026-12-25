@@ -46,12 +46,13 @@
   <p class="info-box" th:if="${info}" th:text="${info}"></p>
   <p class="error-box" th:if="${error}" th:text="${error}"></p>
 
-  <form th:action="@{/admin/inquiries/{id}/draft(id=${inquiry.id})}" method="post">
-    <button type="submit" class="secondary">AIで返信を下書き生成</button>
-    <span class="meta">(数秒かかります。下書きは必ず確認・修正してから使ってください)</span>
-  </form>
-
   <form th:action="@{/admin/inquiries/{id}/replies(id=${inquiry.id})}" method="post">
+    <!-- 失敗したときに書きかけの文章を戻せるよう、返信欄と同じフォームから送る -->
+    <p>
+      <button type="submit" class="secondary"
+              th:formaction="@{/admin/inquiries/{id}/draft(id=${inquiry.id})}">AIで返信を下書き生成</button>
+      <span class="meta">(数秒かかります。下書きは必ず確認・修正してから使ってください)</span>
+    </p>
     <input type="hidden" name="aiDraft" th:value="${draftFromAi == true}">
     <label for="reply">返信内容</label>
     <textarea id="reply" name="body" rows="10" th:text="${draft}"></textarea>

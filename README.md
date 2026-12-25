@@ -1,11 +1,15 @@
 # 問い合わせ対応システム
 
+[![tests](https://github.com/M4meShibA/inquiry-system-full/actions/workflows/tests.yml/badge.svg)](https://github.com/M4meShibA/inquiry-system-full/actions/workflows/tests.yml)
+
 お客様からの問い合わせを受け付け、担当者が管理・返信するためのWebアプリです。
 **AIが返信文の下書きを作り、人間が確認してから、お客様のメールに送信する**流れを作りました。
 
-<!-- スクリーンショットを docs/images/ に置いたら、下の行のコメントを外してください
-![担当者の画面](docs/images/admin-detail.png)
--->
+![担当者の詳細画面。返信欄に下書きが入っている](docs/images/admin-detail.png)
+
+![問い合わせの一覧画面](docs/images/admin-list.png)
+
+(画面の問い合わせと下書きは、撮影用のダミーデータです)
 
 ## 主な機能
 
@@ -65,7 +69,6 @@ flowchart TD
 - 担当者を複数にする(ユーザー管理と権限)
 - AIによるカテゴリの自動分類
 - 検索・絞り込み機能
-- テストコードの追加
 
 ## 必要なもの
 
@@ -81,6 +84,21 @@ mvn spring-boot:run
 起動後、ブラウザで http://localhost:8080/ を開きます。
 
 IDEから動かす場合は、`InquiryApplication` の `main` メソッドを実行してください。
+
+## テスト
+
+```
+mvn test
+```
+
+APIキーやメールの設定は不要です。本物のAIやメールは使わず、DBもメモリ上に作るので、`data/` のデータには影響しません。
+
+- **ログインと安全対策**: 未ログインでの閲覧・操作の拒否、CSRF対策、HTMLの無害化
+- **お客様のフォーム**: ログインなしでの受付、入力チェック
+- **返信**: メールの宛先と件名、メール送信やAI呼び出しに失敗したときに文章を残すこと、返信の文字数
+- **AI下書き**: 混雑時のやり直し(最大3回)、エラーや空の返答への対応
+
+GitHubにpushしたときも、Java 17と25で自動で動きます。
 
 ## AI下書きを使うには
 
@@ -176,5 +194,7 @@ src/main/java/com/example/inquiry/
 src/main/resources/
   templates/inquiries/  list.html, form.html, detail.html
   static/style.css
+src/test/java/com/example/inquiry/  テスト
 docs/design.md  設計メモ(構成・ER図・画面一覧)
+docs/images/    画面の画像
 ```

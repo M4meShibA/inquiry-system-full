@@ -97,16 +97,22 @@ public class InquiryController {
         return back;
     }
 
+    /** AIで下書きを作る。失敗したときは、書きかけの文章(body)を画面に戻す */
     @PostMapping("/{id}/draft")
-    public String draft(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String draft(@PathVariable Long id,
+                        @RequestParam(defaultValue = "") String body,
+                        @RequestParam(defaultValue = "false") boolean aiDraft,
+                        RedirectAttributes redirectAttributes) {
         Inquiry inquiry = service.get(id);
         try {
             keepDraft(redirectAttributes, draftService.createDraft(inquiry), true);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             redirectAttributes.addFlashAttribute("error", "下書きの作成が中断されました");
+            keepDraft(redirectAttributes, body, aiDraft);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", "下書きを作れませんでした: " + e.getMessage());
+            keepDraft(redirectAttributes, body, aiDraft);
         }
         return "redirect:" + BASE + "/" + id;
     }
